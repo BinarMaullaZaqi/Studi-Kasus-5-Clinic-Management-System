@@ -31,4 +31,14 @@ export class Department {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+@Column({
+  name: 'kode_departemen',
+  type: 'varchar',
+  length: 20,
+  unique: true,
+  insert: false,
+  update: false,
+})
+kode_departemen: string;
 }

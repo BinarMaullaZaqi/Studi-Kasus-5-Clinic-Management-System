@@ -25,12 +25,12 @@ import { MedicalRecordsModule } from './medical-records/medical-records.module.j
         host: configService.get<string>('DB_HOST') || 'localhost',
         port: Number(configService.get('DB_PORT')) || 5433,
         username: configService.get<string>('DB_USERNAME') || 'postgres',
-        password: configService.get<string>('DB_PASSWORD') || 'password123',
+        password: configService.get<string>('DB_PASSWORD') || 'Dewisri21',
         database:
-          configService.get<string>('DB_DATABASE') || 'clinic_management_db',
+          configService.get<string>('DB_DATABASE') || 'clinic_management',
         autoLoadEntities: true,
-        synchronize: true,
-        logging: configService.get('NODE_ENV') === 'development',
+        synchronize: false,
+        logging: true,
       }),
     }),
 
