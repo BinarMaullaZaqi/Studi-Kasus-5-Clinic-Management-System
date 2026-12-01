@@ -65,4 +65,14 @@ export class Appointment {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({
+  name: 'kode_appointment',
+  type: 'varchar',
+  length: 20,
+  unique: true,
+  insert: false,
+  update: false,
+})
+kode_appointment: string;
 }

@@ -39,4 +39,14 @@ export class Patient {
 
   @UpdateDateColumn()
   updated_at: Date;
+
+  @Column({
+  name: 'kode_pasien',
+  type: 'varchar',
+  length: 20,
+  unique: true,
+  insert: false,
+  update: false,
+})
+kode_pasien: string;
 }
