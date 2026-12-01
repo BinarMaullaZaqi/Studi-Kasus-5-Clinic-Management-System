@@ -1,132 +1,157 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Clinic Management System API (Studi Kasus 5)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend aplikasi administrasi klinik yang mencakup pengelolaan departemen, dokter, pasien fiktif, janji temu (appointments), dan rekam catatan kunjungan (medical records) menggunakan **NestJS**, **TypeScript (ESM)**, **TypeORM**, dan **PostgreSQL (Docker)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## Teknologi
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+* **Framework**: NestJS (TypeScript, native ECMAScript Modules / ESM)
+* **ORM**: TypeORM
+* **Database**: PostgreSQL 16 (via Docker Compose)
+* **Validasi**: `class-validator` & `class-transformer`
+* **Autentikasi**: JWT (`@nestjs/jwt`) & Hashing password (`bcryptjs`)
+* **Linter & Test**: Oxlint & Vitest
 
-## Project setup
+---
 
-```bash
-$ npm install
+## Prasyarat
+
+Sebelum menjalankan aplikasi, pastikan komputer Anda telah terinstal:
+1. **Node.js** (rekomendasi LTS v20 atau lebih baru)
+2. **Docker Desktop** (untuk menjalankan container PostgreSQL)
+3. **Postman** (untuk pengujian API)
+
+---
+
+## Instalasi dan Menjalankan
+
+1. **Masuk ke direktori proyek**:
+   ```bash
+   cd Studi-Kasus-5-Clinic-Management-System
+   ```
+
+2. **Install dependency**:
+   ```bash
+   npm install
+   ```
+
+3. **Buat file konfigurasi `.env`**:
+   Salin dari template `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+   *(Pada Windows PowerShell: `Copy-Item .env.example .env`)*
+
+4. **Jalankan database PostgreSQL dengan Docker**:
+   ```bash
+   docker compose up -d
+   ```
+   Container PostgreSQL akan berjalan di port `5433` (memetakan ke port internal container `5432`).
+
+5. **Jalankan aplikasi (Development mode)**:
+   ```bash
+   npm run start:dev
+   ```
+
+Aplikasi backend akan aktif di `http://localhost:3000`. Tabel database dan relasinya akan otomatis dibuat oleh TypeORM (`synchronize: true`).
+
+---
+
+## Konfigurasi Environment
+
+Pengaturan pada file `.env`:
+```env
+PORT=3000
+NODE_ENV=development
+
+DB_HOST=localhost
+DB_PORT=5433
+DB_USERNAME=postgres
+DB_PASSWORD=password123
+DB_DATABASE=clinic_management_db
+
+JWT_SECRET=super_secret_clinic_jwt_key_2026_xyz!
+JWT_EXPIRES_IN=86400
+```
+> [!NOTE]
+> Nilai `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, dan `DB_DATABASE` harus selaras dengan konfigurasi environment pada file `docker-compose.yml`.
+
+---
+
+## Struktur Direktori Project
+
+```
+src/
+├── auth/             # Registrasi, Login staf admin, JWT Auth Guard & @Public decorator
+├── departments/      # Modul pengelolaan departemen / poli klinik
+├── doctors/          # Modul data dokter dan relasi ke departemen
+├── patients/         # Modul data pasien fiktif
+├── appointments/     # Modul jadwal janji temu & perubahan status
+└── medical-records/  # Modul rekam catatan hasil kunjungan pasien
 ```
 
-## Compile and run the project
+Setiap modul diorganisir secara rapi dan modular:
+* `entities/` : Definisi tabel TypeORM dan pemetaan relasi antar entitas
+* `dto/` : Validasi payload request body menggunakan `class-validator`
+* `*.service.ts` : Logika bisnis, validasi aturan medis/administrasi, dan penanganan exception
+* `*.controller.ts` : Endpoint REST API HTTP (`GET`, `POST`, `PATCH`, `DELETE`)
+* `*.module.ts` : Pendaftaran modul dan injeksi repository TypeORM
 
-```bash
-# development
-$ npm run start
+---
 
-# watch mode
-$ npm run start:dev
+## Dokumentasi API Lengkap
 
-# production mode
-$ npm run start:prod
-```
+Spesifikasi lengkap setiap endpoint, payload request, respon JSON, aturan bisnis, dan penanganan error terdokumentasi rapi di:
+👉 [docs/API_SPECIFICATION.md](docs/API_SPECIFICATION.md)
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ npm run test
+## Pengujian dengan Postman
 
-# e2e tests
-$ npm run test:e2e
+Telah disediakan Postman Collection siap pakai di dalam folder `docs/`:
 
-# test coverage
-$ npm run test:cov
-```
+1. Buka aplikasi **Postman**.
+2. Klik tombol **Import** dan pilih file:
+   `docs/UTS_Clinic_Management_System.postman_collection.json`
+3. Variabel `baseUrl` default telah disetel ke `http://localhost:3000`.
+4. Jalankan request secara berurutan mulai dari folder:
+   * `0. Auth` (Jalankan Register lalu Login - script otomatis menyimpan Bearer Token ke variabel koleksi)
+   * `1. Departments` (Membuat Poli Umum, Poli Gigi, dll)
+   * `2. Doctors` (Mendaftarkan dokter ke poli)
+   * `3. Patients` (Mendaftarkan pasien fiktif)
+   * `4. Appointments` (Membuat janji temu dan mengubah status)
+   * `5. Medical Records` (Mencatat rekam kunjungan)
+5. Anda juga dapat menggunakan fitur **Postman Collection Runner** untuk menjalankan seluruh alur pengujian secara otomatis sekaligus!
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Fitur Utama & Relasi Bisnis Sesuai Soal Studi Kasus 5
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+1. **Pengelolaan Departemen / Layanan Klinik**:
+   * CRUD poli klinik (nama poli unik).
+   * Relasi *One-to-Many*: Satu departemen dapat memiliki banyak dokter.
+   * Penghapusan departemen dibatasi jika masih terdapat dokter terdaftar di dalamnya (`RESTRICT`).
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+2. **Pengelolaan Pasien & Dokter**:
+   * CRUD data dokter terhubung langsung ke departemen masing-masing.
+   * CRUD data pasien fiktif (nama, tanggal lahir, jenis kelamin, alamat, no. telepon).
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+3. **Pengelolaan Janji Temu (Appointments)**:
+   * Relasi *Many-to-One* ke Pasien dan Dokter:
+     * Satu pasien dapat memiliki banyak janji temu.
+     * Satu dokter dapat menangani banyak janji temu.
+   * Penjadwalan tanggal dan waktu janji temu.
+   * Validasi keberadaan pasien dan dokter yang aktif.
 
-## Observability
+4. **Ubah dan Tampilkan Status Janji Temu**:
+   * Status janji temu: `'menunggu'` (default), `'dikonfirmasi'`, `'selesai'`, `'dibatalkan'`.
+   * Endpoint khusus `PATCH /appointments/:id/status`.
+   * Aturan transisi status: Janji temu yang telah `selesai` tidak dapat dibatalkan, dan janji temu yang `dibatalkan` tidak dapat diselesaikan.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
-
-```bash
-$ npx @nestjs/observe link
-```
-
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
-
-Or do it by hand:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+5. **Catatan Kunjungan Terkait Janji Temu (Medical Records)**:
+   * Relasi *One-to-One* antara janji temu dan catatan kunjungan.
+   * Satu janji temu maksimal hanya memiliki satu rekam kunjungan.
+   * Menyimpan catatan keluhan/tindakan (`notes`) dan tanggal kunjungan (`visit_date`).
+   * Otomatis mengupdate status janji temu menjadi `'selesai'` saat catatan kunjungan dibuat.
+   * Sesuai ketentuan, sistem tidak diwajibkan menerapkan resep obat atau integrasi medis eksternal.

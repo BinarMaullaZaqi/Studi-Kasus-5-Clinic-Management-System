@@ -1,4 +1,3 @@
-
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -17,6 +16,9 @@ import { Appointment } from '../../appointments/entities/appointment.entity.js';
 export class MedicalRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
+
+  @Column({ type: 'uuid', unique: true })
+  appointment_id: string;
 
   @OneToOne(() => Appointment, (appointment) => appointment.medical_record, {
     nullable: false,

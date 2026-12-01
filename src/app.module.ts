@@ -5,11 +5,18 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './users/users.module.js';
+import { RolesModule } from './roles/roles.module.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { CommonModule } from './common/common.module.js';
+import { CaslModule } from './casl/casl.module.js';
 import { PatientsModule } from './patients/patients.module.js';
 import { DoctorsModule } from './doctors/doctors.module.js';
 import { DepartmentsModule } from './departments/departments.module.js';
 import { AppointmentsModule } from './appointments/appointments.module.js';
 import { MedicalRecordsModule } from './medical-records/medical-records.module.js';
+import { MedicinesModule } from './medicines/medicines.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 
 @Module({
   imports: [
@@ -35,11 +42,18 @@ import { MedicalRecordsModule } from './medical-records/medical-records.module.j
     }),
 
     AuthModule,
+    UsersModule,
+    RolesModule,
+    PermissionsModule,
+    CommonModule,
+    CaslModule,
     DepartmentsModule,
     DoctorsModule,
     PatientsModule,
     AppointmentsModule,
     MedicalRecordsModule,
+    MedicinesModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [AppService],
