@@ -1,66 +1,31 @@
-import {
-  ConflictException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Repository } from 'typeorm';
-import bcrypt from 'bcryptjs';
-import { User } from './entities/user.entity.js';
+import * as argon2 from 'argon2';
+import { UsersService } from '../users/users.service.js';
 import { RegisterAuthDto } from './dto/register-auth.dto.js';
 import { LoginAuthDto } from './dto/login-auth.dto.js';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
   ) {}
 
   async register(dto: RegisterAuthDto) {
-    const existing = await this.userRepository.findOne({
-      where: { email: dto.email },
-    });
-
-    if (existing) {
-      throw new ConflictException('Email sudah terdaftar, gunakan email lain');
-    }
-
-    const hashedPassword = await bcrypt.hash(dto.password, 10);
-    const user = this.userRepository.create({
-      name: dto.name,
-      email: dto.email,
-      password: hashedPassword,
-    });
-
-    const saved = await this.userRepository.save(user);
-    return {
-      id: saved.id,
-      name: saved.name,
-      email: saved.email,
-      created_at: saved.created_at,
-    };
+    return this.usersService.create(dto);
   }
 
   async login(dto: LoginAuthDto) {
-    const user = await this.userRepository.findOne({
-      where: { email: dto.email },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        password: true,
-      },
-    });
+    const user = await this.usersService.findByEmailWithPassword(dto.email);
 
-    const isValid = user && (await bcrypt.compare(dto.password, user.password));
-    if (!user || !isValid) {
+    const isValid =
+      user && (await argon2.verify(user.password, dto.password));
+    if (!user || !user.isActive || !isValid) {
       throw new UnauthorizedException('Email atau password salah');
     }
 
-    const payload = { sub: user.id, email: user.email, name: user.name };
+    const payload = { sub: user.id };
     return {
       accessToken: await this.jwtService.signAsync(payload),
       user: {
@@ -72,14 +37,10 @@ export class AuthService {
   }
 
   async getProfile(userId: string) {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-    });
-
-    if (!user) {
+    try {
+      return await this.usersService.findById(userId);
+    } catch {
       throw new UnauthorizedException('User tidak ditemukan');
     }
-
-    return user;
   }
 }
